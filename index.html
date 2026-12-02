@@ -974,6 +974,10 @@ $('dlgBack').addEventListener('click', e => {
   const t = e.target.closest('[data-gi]');  if(t){ showPic(Number(t.dataset.gi)); return; }
   if(e.target.id === 'dlgBack' || e.target.id === 'dlgX' || e.target.closest('[data-close]')) closeDlg();
 });
+/* 매물 사진 우클릭 저장 · 끌어서 저장 방지 (사진에는 워터마크도 들어가 있음) */
+document.addEventListener('contextmenu', e => { if(e.target.closest('#listGrid img, #dlg img')) e.preventDefault(); });
+document.addEventListener('dragstart',   e => { if(e.target.closest('#listGrid img, #dlg img')) e.preventDefault(); });
+
 document.addEventListener('keydown', e => {
   if(e.key === 'Escape') closeDlg();
   if(!$('dlgBack').classList.contains('on')) return;
