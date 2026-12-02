@@ -404,7 +404,7 @@ footer a:hover{color:var(--gold-lt)}
 <div class="topbar">
   <div class="wrap">
     <span class="hidem">서울 강남구 선릉로68길 16, 104호 (대치동)</span>
-    <span>평일 09:00–20:00 · 토 09:00–17:00 &nbsp;|&nbsp; <b>02-554-8924</b></span>
+    <span>평일 09:00–20:00 · 토 09:00–17:00 &nbsp;|&nbsp; <b><a href="tel:01085049785" style="color:inherit">010-8504-9785</a></b></span>
   </div>
 </div>
 
@@ -425,7 +425,7 @@ footer a:hover{color:var(--gold-lt)}
       <a href="#queen">여왕의 한마디</a>
       <a href="#about">대표소개</a>
       <a href="#contact">오시는 길</a>
-      <a href="tel:025548924" class="callbtn">02-554-8924</a>
+      <a href="tel:01085049785" class="callbtn">010-8504-9785</a>
     </nav>
   </div>
 </header>
@@ -554,9 +554,9 @@ footer a:hover{color:var(--gold-lt)}
   <div class="wrap two">
     <div>
       <div class="eyebrow">Contact</div>
-      <h2>매물 접수 · 상담</h2>
+      <h2>매물 접수</h2>
       <div class="rule"></div>
-      <p style="font-size:16px;line-height:1.95;color:var(--gray);margin:26px 0 30px;max-width:460px">찾으시는 조건을 남겨주시면 조건에 맞는 매물만 골라 연락드립니다. 비공개 매물도 함께 안내드립니다.</p>
+      <p style="font-size:16px;line-height:1.95;color:var(--gray);margin:26px 0 30px;max-width:460px">내놓으실 매물 정보를 남겨주시면 확인 후 빠르게 연락드립니다. 학원·상가 임대, 건물 매매, 주거 임대 모두 접수합니다.</p>
       <div class="info">
         <div class="row"><div class="k">전화</div><div class="v"><a href="tel:025548924">02-554-8924</a> · <a href="tel:01085049785">010-8504-9785</a></div></div>
         <div class="row"><div class="k">이메일</div><div class="v"><a href="mailto:kang0616@naver.com">kang0616@naver.com</a></div></div>
@@ -584,11 +584,8 @@ footer a:hover{color:var(--gold-lt)}
 
     <!-- 문의 폼: action의 YOUR_FORM_ID를 Formspree에서 받은 주소로 교체 -->
     <form id="inquiry" action="https://formspree.io/f/myewrdej" method="POST">
-      <div class="field">
-        <label>문의 유형</label>
-        <div class="tabs" id="kinds"></div>
-        <input type="hidden" name="문의유형" id="kindInput" value="학원 임대">
-      </div>
+      <input type="hidden" name="문의유형" value="매물 접수">
+      <input type="hidden" name="_subject" value="[홈페이지] 매물 접수">
       <div class="field">
         <label for="nm">성함</label>
         <input id="nm" type="text" name="성함" placeholder="홍길동" required>
@@ -598,16 +595,16 @@ footer a:hover{color:var(--gold-lt)}
         <input id="tel" type="tel" name="연락처" placeholder="010-0000-0000" required>
       </div>
       <div class="field">
-        <label for="msg">찾으시는 조건</label>
-        <textarea id="msg" name="조건" rows="4" placeholder="예) 대치동 학원 임대, 전용 60평 내외, 보증금 2억 이하"></textarea>
+        <label for="msg">매물 정보</label>
+        <textarea id="msg" name="매물정보" rows="5" placeholder="예) 대치동 ○○빌딩 3층, 전용 40평, 보증금 5,000 / 월 300 희망, 즉시 입주 가능"></textarea>
       </div>
-      <button type="submit" id="submitBtn">학원 임대 상담 신청하기</button>
-      <p class="privacy">남겨주신 정보는 상담 목적으로만 사용하며 상담 종료 후 파기합니다.</p>
+      <button type="submit" id="submitBtn">매물 접수하기</button>
+      <p class="privacy">남겨주신 정보는 매물 접수 목적으로만 사용합니다.</p>
       <div class="formdone" id="formDone" hidden>
         <div class="crown">♛</div>
-        <h3>상담 신청이 접수되었습니다</h3>
-        <p>남겨주신 연락처로 빠르게 연락드리겠습니다.<br>급하신 경우 <a href="tel:02-554-8924">02-554-8924</a> 로 전화 주세요.</p>
-        <button type="button" id="formAgain">다른 문의 남기기</button>
+        <h3>매물 접수가 완료되었습니다</h3>
+        <p>확인 후 남겨주신 연락처로 빠르게 연락드리겠습니다.<br>급하신 경우 <a href="tel:01085049785">010-8504-9785</a> 로 전화 주세요.</p>
+        <button type="button" id="formAgain">다른 매물 접수하기</button>
       </div>
     </form>
   </div>
@@ -924,18 +921,6 @@ $('noSearch').addEventListener('input', e => { if(e.target.value === ''){ active
     .filter(t => c[t]).map(t => `${t.replace(' 임대','')} ${c[t]}`).join(' · ');
 })();
 
-let activeKind = KINDS[0];
-function renderKinds(){
-  $('kinds').innerHTML = KINDS.map(k =>
-    `<button type="button" class="chip ${k===activeKind?'on':''}" data-kind="${esc(k)}" style="padding:9px 16px;font-size:13.5px">${esc(k)}</button>`).join('');
-  $('kindInput').value = activeKind;
-  $('submitBtn').textContent = activeKind + ' 상담 신청하기';
-}
-$('kinds').addEventListener('click', e => {
-  const b = e.target.closest('[data-kind]'); if(!b) return;
-  activeKind = b.dataset.kind; renderKinds();
-});
-
 $('steps').innerHTML = STEPS.map(s =>
   `<div><div class="s">STEP ${s.n}</div><div class="t">${esc(s.title)}</div><div class="d">${esc(s.desc)}</div></div>`).join('');
 
@@ -947,7 +932,7 @@ $('nav').addEventListener('click', e => {
   if(e.target.tagName === 'A') $('nav').classList.remove('open');
 });
 
-// 상담 신청: Formspree 로 보내되 페이지 이동 없이 홈페이지 안에서 완료 안내
+// 매물 접수(2026-12-02 문의 유형 폐지, 매물 접수 전용): Formspree 로 보내되 페이지 이동 없이 홈페이지 안에서 완료 안내
 function setFormDone(done){
   const f = $('inquiry');
   [...f.children].forEach(el => { if(el.id !== 'formDone') el.hidden = done; });
@@ -960,17 +945,17 @@ $('inquiry').addEventListener('submit', async function(e){
   try{
     const r = await fetch(this.action, { method:'POST', body:new FormData(this), headers:{ 'Accept':'application/json' } });
     if(!r.ok) throw new Error(r.status);
-    this.reset(); renderKinds(); setFormDone(true);
+    this.reset(); setFormDone(true);
     this.scrollIntoView({ behavior:'smooth', block:'center' });
   }catch(err){
-    alert('전송 중 문제가 생겼습니다.\n\n02-554-8924 로 전화 주시면 바로 안내드립니다.');
+    alert('전송 중 문제가 생겼습니다.\n\n010-8504-9785 로 전화 주시면 바로 안내드립니다.');
   }finally{
     btn.disabled = false; btn.textContent = label;
   }
 });
 $('formAgain').addEventListener('click', () => setFormDone(false));
 
-refresh(); renderKinds();
+refresh();
 </script>
 </body>
 </html>
