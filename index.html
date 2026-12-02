@@ -336,6 +336,15 @@ textarea{resize:vertical}
 button[type=submit]{margin-top:6px;padding:17px;background:var(--wine);color:var(--gold-lt);border:none;border-radius:3px;font-size:15.5px;font-weight:700;font-family:inherit;cursor:pointer;letter-spacing:.02em;transition:all .2s}
 button[type=submit]:hover{background:var(--goldgrad);color:#191305}
 .privacy{font-size:12.5px;color:var(--mute);line-height:1.7}
+button[type=submit]:disabled{opacity:.7;cursor:wait}
+#inquiry [hidden]{display:none!important}
+.formdone:not([hidden]){display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:30px 6px}
+.formdone .crown{font-size:40px;color:var(--gold-dk);line-height:1}
+.formdone h3{font-size:22px;color:var(--ink);font-weight:700}
+.formdone p{font-size:15.5px;color:var(--gray);line-height:1.75}
+.formdone a{color:var(--wine);font-weight:700}
+.formdone button{margin-top:8px;padding:12px 22px;background:transparent;border:1px solid var(--wine);color:var(--wine);border-radius:3px;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer}
+.formdone button:hover{background:var(--wine);color:var(--gold-lt)}
 .mapbox{margin-top:22px;aspect-ratio:16/9;border-radius:5px;overflow:hidden;border:1px solid var(--line);background:linear-gradient(150deg,#6d1626,#3d0b13);display:flex;align-items:center;justify-content:center}
 .mapbox iframe{width:100%;height:100%;border:0}
 
@@ -594,6 +603,12 @@ footer a:hover{color:var(--gold-lt)}
       </div>
       <button type="submit" id="submitBtn">학원 임대 상담 신청하기</button>
       <p class="privacy">남겨주신 정보는 상담 목적으로만 사용하며 상담 종료 후 파기합니다.</p>
+      <div class="formdone" id="formDone" hidden>
+        <div class="crown">♛</div>
+        <h3>상담 신청이 접수되었습니다</h3>
+        <p>남겨주신 연락처로 빠르게 연락드리겠습니다.<br>급하신 경우 <a href="tel:02-554-8924">02-554-8924</a> 로 전화 주세요.</p>
+        <button type="button" id="formAgain">다른 문의 남기기</button>
+      </div>
     </form>
   </div>
 </section>
@@ -932,13 +947,28 @@ $('nav').addEventListener('click', e => {
   if(e.target.tagName === 'A') $('nav').classList.remove('open');
 });
 
-// Formspree 연결 전에는 전화 안내로 대체
-$('inquiry').addEventListener('submit', function(e){
-  if(this.action.includes('YOUR_FORM_ID')){
-    e.preventDefault();
-    alert('상담 신청 기능이 아직 연결되지 않았습니다.\n\n02-554-8924 로 전화 주시면 바로 안내드립니다.');
+// 상담 신청: Formspree 로 보내되 페이지 이동 없이 홈페이지 안에서 완료 안내
+function setFormDone(done){
+  const f = $('inquiry');
+  [...f.children].forEach(el => { if(el.id !== 'formDone') el.hidden = done; });
+  $('formDone').hidden = !done;
+}
+$('inquiry').addEventListener('submit', async function(e){
+  e.preventDefault();
+  const btn = $('submitBtn'), label = btn.textContent;
+  btn.disabled = true; btn.textContent = '보내는 중…';
+  try{
+    const r = await fetch(this.action, { method:'POST', body:new FormData(this), headers:{ 'Accept':'application/json' } });
+    if(!r.ok) throw new Error(r.status);
+    this.reset(); renderKinds(); setFormDone(true);
+    this.scrollIntoView({ behavior:'smooth', block:'center' });
+  }catch(err){
+    alert('전송 중 문제가 생겼습니다.\n\n02-554-8924 로 전화 주시면 바로 안내드립니다.');
+  }finally{
+    btn.disabled = false; btn.textContent = label;
   }
 });
+$('formAgain').addEventListener('click', () => setFormDone(false));
 
 refresh(); renderKinds();
 </script>
