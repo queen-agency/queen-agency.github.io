@@ -279,6 +279,7 @@ h1 .goldtext{filter:drop-shadow(0 2px 18px rgba(200,162,74,.4))}
 #dlg .ddesc .hd{display:block;font-family:'Noto Serif KR',serif;font-weight:700;font-size:16.5px;color:var(--wine);margin:20px 0 7px}
 #dlg .ddesc .hd:first-child{margin-top:0}
 #dlg .dcta{margin-top:26px;display:flex;gap:10px;flex-wrap:wrap}
+#dlg .dcta button.btn{background:none;cursor:pointer;font-family:inherit;line-height:inherit}
 @media(max-width:640px){
   #dlgBack{padding:0}
   #dlg{max-height:100vh;border-radius:0}
@@ -940,10 +941,22 @@ function openDlg(no){
       <div class="dcta">
         <a href="tel:01085049785" class="btn btn-gold">📞 010-8504-9785 전화 문의</a>
         <a href="#contact" class="btn btn-dark" data-close="1">매물 접수 · 상담</a>
+        <button type="button" class="btn btn-dark" id="dlgLink" data-link="${esc(i.no)}">🔗 매물 링크 복사</button>
       </div>
     </div>`;
   $('dlgBack').classList.add('on');
   document.body.style.overflow = 'hidden';
+  /* 주소창도 www.../#1017 로 바뀌어서 그대로 복사해도 이 매물이 열림 */
+  if(history.replaceState) history.replaceState(null, '', '#' + i.no);
+}
+
+/* 매물별 공유 주소 — m/<번호>.html 은 블로그·카톡 미리보기용 페이지 (사진·제목이 카드에 나옴) */
+const SITE = 'https://www.xn--2q1b16p8rccuh9oa.com';
+async function copyLink(no){
+  const url = SITE + '/m/' + no + '.html';
+  try{ await navigator.clipboard.writeText(url); }
+  catch(_){ prompt('아래 주소를 복사하세요', url); return; }
+  const b = $('dlgLink'); if(b){ b.textContent = '✔ 복사됨 — 블로그에 붙여넣기'; setTimeout(() => { if($('dlgLink')) b.textContent = '🔗 매물 링크 복사'; }, 2500); }
 }
 
 let dlgPics = [], dlgIdx = 0;
@@ -958,6 +971,7 @@ function showPic(n){
 function closeDlg(){
   $('dlgBack').classList.remove('on');
   document.body.style.overflow = '';
+  if(/^#\d+$/.test(location.hash) && history.replaceState) history.replaceState(null, '', location.pathname + location.search);
 }
 
 $('listGrid').addEventListener('click', e => {
@@ -972,6 +986,7 @@ $('listGrid').addEventListener('keydown', e => {
 $('dlgBack').addEventListener('click', e => {
   const g = e.target.closest('[data-g]');   if(g){ showPic(dlgIdx + Number(g.dataset.g)); return; }
   const t = e.target.closest('[data-gi]');  if(t){ showPic(Number(t.dataset.gi)); return; }
+  const k = e.target.closest('[data-link]'); if(k){ copyLink(k.dataset.link); return; }
   if(e.target.id === 'dlgBack' || e.target.id === 'dlgX' || e.target.closest('[data-close]')) closeDlg();
 });
 /* 매물 사진 우클릭 저장 · 끌어서 저장 방지 (사진에는 워터마크도 들어가 있음) */
@@ -1055,6 +1070,17 @@ $('inquiry').addEventListener('submit', async function(e){
 $('formAgain').addEventListener('click', () => setFormDone(false));
 
 refresh();
+
+/* www.../#1017 (또는 ?no=1017) 로 들어오면 그 매물 팝업을 바로 연다 */
+function openFromUrl(){
+  const m = location.hash.match(/^#(\d+)$/) || location.search.match(/[?&]no=(\d+)/);
+  if(m && LISTINGS.some(x => String(x.no) === m[1])){
+    document.getElementById('listings').scrollIntoView({behavior:'instant'});
+    openDlg(m[1]);
+  }
+}
+openFromUrl();
+window.addEventListener('hashchange', openFromUrl);
 </script>
 </body>
 </html>
